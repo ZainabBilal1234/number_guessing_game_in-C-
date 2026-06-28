@@ -1,0 +1,147 @@
+
+#include <iostream>
+#include<iostream>
+#include <cstdlib>
+#include <ctime>
+#include <fstream>
+
+using namespace std;
+
+void displayHints(int target, int guess, int range)
+
+
+{
+    if (target % 2 == 0) {
+        cout << "Hint: The number is even.\n";
+    }
+    else {
+        cout << "Hint: The number is odd.\n";
+    }
+    if (guess < range / 2) {
+        cout << "Hint: The number is in the upper half of the range.\n";
+    }
+    else {
+        cout << "Hint: The number is in the lower half of the range.\n";
+    }
+}
+
+int main() {
+    int range, attempts, hintPenalty = 0;
+    int target, guess, score = 0, maxAttempts;
+    char difficulty, hint;
+    string user_name;
+    cout << "---------------Welcome to number Gussing Game----------------" << endl;
+    cout << "Enter your name: " << endl;
+    cin >> user_name;
+    cout << "----------------Select Difficulty Level-----------------" << endl;
+
+    srand(time(0));
+    cout << "Select Difficulty Level:\n";
+    cout << "E - Easy (1-50)\nM - Medium (1-100)\nH - Hard (1-200)\n";
+    cin >> difficulty;
+
+    switch (difficulty) {
+    case 'E':
+    case 'e':
+        range = 50;
+        maxAttempts = 12;
+        break;
+    case 'M':
+    case 'm':
+        range = 100;
+        maxAttempts = 10;
+        break;
+    case 'H':
+    case 'h':
+        range = 200;
+        maxAttempts = 8;
+        break;
+    default:
+        cout << "Invalid choice. Defaulting to Easy level.\n";
+        range = 50;
+        maxAttempts = 12;
+        break;
+    }
+
+    target = rand() % range + 1; 
+    attempts = maxAttempts;
+    while (attempts > 0) {
+        cout << "Enter your guess (1-" << range << "): ";
+        cin >> guess;
+        if (guess < 1 || guess > range) {
+            cout << "Invalid guess. Please enter a number within the range.\n";
+            continue;
+        }
+        if (guess == target) {
+            cout << "Correct! You've guessed the number.\n";
+            score = attempts * 10 - hintPenalty * 5;
+            break;
+        }
+        else {
+            int difference = abs(target - guess);
+            if (difference > 40) {
+                cout << "Way off.\n";
+            }
+            else if (difference > 20) {
+                cout << "Still quite far.\n";
+            }
+            else if (difference > 10) {
+                cout << "You're getting close!\n";
+            }
+            else {
+                cout << "Almost there!\n";
+            }
+
+            if (guess > target) {
+                cout << "The target number is lower.\n";
+            }
+            else {
+                cout << "The target number is higher.\n";
+            }
+            cout << "Do you want a hint? (Y/N): ";
+            cin >> hint;
+            if (hint == 'Y' || hint == 'y') {
+                displayHints(target, guess, range);
+                hintPenalty++;
+                attempts--;
+            }
+        }
+
+        attempts--;
+        cout << "Remaining attempts: " << attempts  <<"\n";
+
+    }
+    if (attempts == 0 && guess != target) {
+        cout << "Game over! The correct number was: " << target << "\n";
+    }
+    score = max(0, attempts * 10 - hintPenalty * 5);
+    cout << "Your final score: " << score << "\n";
+ 
+    ofstream out;
+    out.open("score.txt");
+    out << "Player name: " << user_name << endl;
+    out << "Difficulty level: ";
+
+    switch (difficulty) {
+    case 'E':
+    case 'e':
+        out << "Easy (1-50)\n";
+        break;
+    case 'M':
+    case 'm':
+        out << "Medium (1-100)\n";
+        break;
+    case 'H':
+    case 'h':
+        out << "Hard (1-200)\n";
+        break;
+    default:
+        out << "Easy (default)\n";
+        break;
+    }
+
+    out << "Final Score: " << score << "\n";
+    out << "Result: " << (guess == target ? "Win" : "Loss") << "\n";
+    out.close();
+
+}

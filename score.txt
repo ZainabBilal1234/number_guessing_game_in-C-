@@ -1,0 +1,4 @@
+Player name: zainab
+Difficulty level: Easy (1-50)
+Final Score: 20
+Result: Win
